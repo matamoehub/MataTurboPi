@@ -150,5 +150,28 @@ Not scoped or built. Marking it here as the integration point to come back to on
 - **Simulator (§8.5).** Not scoped.
 - **Remaining lessons.** 14–17, 20, and the line-tracking/object-detection/pose-detection lessons discussed earlier were never built — only the agreed "keep" curriculum (10, 11, 12, 13, 18) got Blocks versions.
 - **Full rock-paper-scissors (Lesson 18).** Needs random-choice and variable blocks in the catalogue before the robot can pick its own counter-move — currently a reaction game, by design, not a bug.
-- **Teacher visibility into student blocks (console-side, read-only view).** Not built — was S8 in the original Phase 2 plan.
+- **Teacher visibility into student blocks (console-side, read-only view).** Not built — was S8 in the original Phase 2 plan. Scoped in §10.
 - **Event/parallel programming model** (the Edison-style "when sensor triggered" discussion from earlier). Explicitly out of scope unless revisited — current model is strictly linear, one script per Run.
+
+## 10. Scope: teacher view of a student's blocks work (S8, not started)
+
+Checked first, same as the lesson-track work: `robot-console` already has a student-work backup system (`services/student_work.py`) — zip snapshots per student with version history, already including whatever's in a student's workspace, block files included, since nothing filters by extension there. What's genuinely missing is any **browser-facing** way to look inside one of those zips — today a teacher can only download the whole zip (`/api/student/work/download`, `/api/student/work/versions` — both robot-token-gated, machine-to-machine, no UI). Build order, cheap-first:
+
+### 10.1 Tier 1 — show the saved blocks file as text (small)
+
+- [ ] A new teacher-facing (login-gated, not robot-token-gated) route in `robot-console`: given class/student/lesson (or free-play), open their latest (or a chosen version's) zip, pull out the matching `.blocks.json` / `.blocks_progress.json`, and show it.
+- [ ] **Regenerate readable Python, don't just dump JSON.** Right now `blocks_files.py`'s `save()` only ever persists the raw Blockly serialization — the generated Python only exists transiently client-side before a Run, never saved. Two ways to get a readable artifact server-side; pick one:
+  - (a) Have `blocks.js` also send its already-computed `generatePython()` output alongside the JSON on every `PUT /api/blocks/file`, and have `blocks_files.py` write it as a sibling `.py` purely for human reading (not used by the runtime) — cheapest, one small change in each of two files.
+  - (b) Reimplement the declarative-template substitution (`generators.js`'s logic) in Python against `blocks.json`'s own templates, so `robot-console` can regenerate it server-side from any saved JSON without needing ops_web to have changed anything. More self-contained, more code.
+  - Recommend (a) — it's a few lines, and it also means a teacher opening a student's *current* (not-yet-synced-to-console) blocks file always has a matching, trustworthy Python snapshot, not a best-effort regeneration.
+- [ ] Render that saved Python (and/or the lesson title/step it was on, from the progress JSON) as plain text on a new `robot-console` page — reuse whatever template the existing student-work/backups UI already has for "here's a file," if one exists.
+
+### 10.2 Tier 2 — render it as actual blocks, read-only (bigger, do only if asked for)
+
+- [ ] Vendor Blockly into `robot-console` (copy the same pinned `backend/static/vendor/blockly/` files `robot_ops_web` already carries — same version, so a vendored-core-block regression test like the one added to `robot_ops_web` this session should come along too).
+- [ ] A read-only page: load the catalogue (from wherever `robot-console` already reads lesson/library content for that robot type), `Blockly.inject(..., {readOnly: true})`, no toolbox, load the student's saved JSON into it.
+- [ ] Decide whether this needs the catalogue's *generators* at all (probably not — read-only rendering only needs the block *definitions*, not the Python templates) — if so, this tier doesn't need item 10.1(a)/(b) to exist first.
+
+### 10.3 Open question
+
+Whether this reads from the **most recent sync'd backup** only (simplest — matches what the teacher already sees for notebook versions) or needs a **live** look at whatever's currently on the robot, unsynced (bigger — would need a new ops_web→console pull path). Default to the former unless a teacher specifically asks for "what are they doing right now."
