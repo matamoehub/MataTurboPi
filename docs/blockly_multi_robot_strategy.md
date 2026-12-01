@@ -1,7 +1,7 @@
 # Blockly across the fleet — strategy
 
-**Status:** strategy only — nothing here is built. Written after reviewing the TurboPi PoC branches and the shared `robot_ops_web`/`robot-console` architecture.
-**Date:** 2026-11-09
+**Status (2026-12-01):** TurboPi's Blockly track is built, merged to `main` on all three repos, and in real classroom-hardware use. §9 below is the current punch list. The rest of this doc (written 2026-11-09, before any of §9 existed) is the original strategy and still describes the multi-robot plan accurately — only its "what exists today" (§1) is now out of date.
+**Date:** 2026-11-09 (strategy), updated 2026-12-01 (§9 status)
 
 ## 1. What actually exists today
 
@@ -127,3 +127,28 @@ Raised 2026-12-01: teachers need to set, per class, whether that class defaults 
 `robot-simulator` (its own repo, "extracted from robot-classroom") already runs a browser-based simulator for `mataturbopi` and `mataspiderpi` (not yet TonyPi), and `robot-classroom/backend/services/workspace_service.py` already has simulator plumbing — `build_student_sim_runtime_root`, `build_student_sim_state_path`, `build_v2_sim_state_path`, `bundled_simulator_root(robot_type)`. This matters for Blockly because of §3's core design point: a block only ever emits `myRobot.*` Python. **If the simulator's per-robot-type model implements the same `student_robot_vN` method surface the real hardware does, a generated block program should run against the simulator with no changes to the catalogue or runtime at all** — only `blocks_runner.py`'s `start()` call would need to target the simulator backend instead of the real robot process.
 
 Not scoped or built. Marking it here as the integration point to come back to once the simulator's TurboPi/SpiderPi method surface is confirmed to match `student_robot_v2`'s — and once TonyPi is added to `robot-simulator` at all.
+
+## 9. Current status (2026-12-01) — what's done, what's left
+
+### 9.1 Done — TurboPi, merged to `main`, all tests passing
+
+- **Editor:** M6 step-runner built (instructions panel, Next/Back, per-step toolbox, locked starter blocks, hints, per-step `show_python`), plus Save/Reset buttons and free-play persistence that didn't exist before.
+- **Dashboard:** camera card always visible with a blank placeholder until a frame arrives (was appearing/disappearing); distance readout decoupled from the camera fetch (was going blank on any camera hiccup); in-page colour calibration (click a camera pixel, fill a selected block) so calibrating no longer requires leaving for the Vision page.
+- **Catalogue additions:** `text_print`, `camera_look_down`, `camera_show_picture`, `sensor_hand_move_is`, five more eye colours. `catalogue_version` at 4.
+- **Lessons:** 10, 11, 12, 13, 18 each have a second "(Blocks)" level alongside their notebook, authored from each lesson's own README. Lesson 18 is a simplified reaction game, not the notebook's full adversarial match (no random/variable blocks in the catalogue yet).
+- **Lesson routing:** both the teacher-assigned card and the browsable grid detect `.blocks.json` and show an "Open in Blockly" button; the grid now shows **both** Jupyter and Blockly buttons when a lesson has both kinds of level (was only ever showing the first level in the array).
+- **`robot-console`:** confirmed a teacher can already assign any Blockly level with zero console changes (the level picker is generic); added a per-class "Preferred tool" bias so the Level dropdown defaults toward a class's usual track.
+- **Ops:** `BLOCKS_ENABLED` is a normal per-robot flag (dropped the "staff-only PoC" framing/wording); a blocks-catalogue health check is folded into `/api/health/robot`.
+- **Two real bugs found and fixed via actual hardware use** (not caught by any test beforehand): a stale cache-bust version string meant a browser never picked up new `lessons.js`/`blocks.js` after a deploy; the new lesson templates' folder names didn't match their own level ids, so `robot_ops_web`'s path builder 404'd them as `template_not_found`. Both now have regression guards.
+
+### 9.2 Left to do
+
+- **Finish verifying on hardware.** The folder-name fix (just now) hasn't been confirmed working live yet — that's the immediate next step, not a new feature.
+- **Phase 2 — class sync to `robot-classroom` (§8.3).** Analysis done, no code written. This is the one marked as a precondition for real student use in the original PoC plan, not just a nice-to-have — block work isn't yet proven to survive the same way notebook work does across robots/consoles.
+- **SpiderPi / TonyPi (§8.1–8.2).** Not started. Everything in §9.1 is TurboPi-only; `robot_ops_web`'s catalogue route and master-stop sequence are still TurboPi-hardcoded.
+- **ArmPi / MasterPi.** Still blocked on a prerequisite outside this work: neither has a `student_robot`-style library in this workspace.
+- **Simulator (§8.5).** Not scoped.
+- **Remaining lessons.** 14–17, 20, and the line-tracking/object-detection/pose-detection lessons discussed earlier were never built — only the agreed "keep" curriculum (10, 11, 12, 13, 18) got Blocks versions.
+- **Full rock-paper-scissors (Lesson 18).** Needs random-choice and variable blocks in the catalogue before the robot can pick its own counter-move — currently a reaction game, by design, not a bug.
+- **Teacher visibility into student blocks (console-side, read-only view).** Not built — was S8 in the original Phase 2 plan.
+- **Event/parallel programming model** (the Edison-style "when sensor triggered" discussion from earlier). Explicitly out of scope unless revisited — current model is strictly linear, one script per Run.
