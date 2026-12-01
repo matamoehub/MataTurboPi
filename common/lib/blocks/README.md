@@ -1,7 +1,7 @@
 # common/lib/blocks — the TurboPi block catalogue
 
-Part of the Blockly proof of concept. See `docs/blockly_blocks_plan.md` (design)
-and `docs/blockly_build_plan.md` (build order, milestone M2) at the repo root.
+See `docs/blockly_blocks_plan.md` (design) and `docs/blockly_build_plan.md`
+(build order, milestone M2) at the repo root.
 
 ## Files
 
