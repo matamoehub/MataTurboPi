@@ -371,6 +371,43 @@ def test_detect_is_false_for_unknown_kind():
     assert br.detect_is(robot, "unicorn") is False
 
 
+def test_hand_move_is_true_when_it_matches():
+    br = _load_blocks_runtime()
+
+    class _Rock:
+        def recognize_hands(self, show=True, **kwargs):
+            return {"found": True, "first_move": "rock", "hands": [{"gesture": "fist"}]}
+
+    robot = _FakeRobot()
+    robot.vision = _Rock()
+    assert br.hand_move_is(robot, "rock") is True
+    assert br.hand_move_is(robot, "paper") is False
+
+
+def test_hand_move_is_false_when_no_hand_found():
+    br = _load_blocks_runtime()
+
+    class _NoHand:
+        def recognize_hands(self, show=True, **kwargs):
+            return {"found": False, "first_move": None, "hands": []}
+
+    robot = _FakeRobot()
+    robot.vision = _NoHand()
+    assert br.hand_move_is(robot, "rock") is False
+
+
+def test_hand_move_is_false_on_vision_failure():
+    br = _load_blocks_runtime()
+
+    class _Angry:
+        def recognize_hands(self, show=True, **kwargs):
+            raise RuntimeError("mediapipe not installed")
+
+    robot = _FakeRobot()
+    robot.vision = _Angry()
+    assert br.hand_move_is(robot, "rock") is False
+
+
 def test_detect_is_covers_all_four_kinds():
     br = _load_blocks_runtime()
 

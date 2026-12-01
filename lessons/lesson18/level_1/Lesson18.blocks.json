@@ -1,0 +1,52 @@
+{
+  "format": "turbopi-blocks-lesson",
+  "format_version": 1,
+  "template_id": "lesson18/level_1_blocks",
+  "template_version": 1,
+  "catalogue_min_version": 1,
+  "title": "Hand Gesture Reactions",
+  "steps": [
+    {
+      "id": "step1",
+      "instructions": "## 1. Can it see your hand?\nAdd an **if** block with a **hand shows [rock]** sensor inside it, and a **say** block inside the if. Hold up a fist and run it.",
+      "toolbox": ["when_run", "sensor_hand_move_is", "controls_if", "say_text", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "rock = a closed fist, paper = an open palm, scissors = a peace sign.",
+      "show_python": false
+    },
+    {
+      "id": "step2",
+      "instructions": "## 2. React to all three moves\nClick the **gear icon** on your if block to add \"else if\" branches, one for each move. Give each move its own eye colour and sound — e.g. rock = red + beep, paper = blue + honk, scissors = yellow + say \"scissors!\".",
+      "toolbox": ["when_run", "sensor_hand_move_is", "controls_if", "say_text", "eyes_set_color", "buzzer_beep", "buzzer_horn", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "This is a reaction game, not a full rock-paper-scissors match -- the robot doesn't pick its own move here.",
+      "show_python": false
+    },
+    {
+      "id": "step3",
+      "instructions": "## 3. Add a countdown\nBefore checking the gesture, add a **camera shake** and a **say** (\"rock, paper, scissors, go!\") so it feels like a countdown before the robot reacts.",
+      "toolbox": ["when_run", "sensor_hand_move_is", "controls_if", "say_text", "eyes_set_color", "buzzer_beep", "buzzer_horn", "camera_shake", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Put the countdown before the if block, so the robot finishes saying \"go!\" before it checks your hand.",
+      "show_python": true
+    }
+  ]
+}

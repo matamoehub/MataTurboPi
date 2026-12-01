@@ -1,5 +1,5 @@
 {
-  "catalogue_version": 3,
+  "catalogue_version": 4,
   "min_student_robot_v2_version": "2.6.2",
   "description": "First block catalogue for TurboPi: move, eyes, sound, camera, sensors, claw -- the block equivalent of the Lesson 11 demo (move/eyes/camera/voice/buzzer).",
   "blocks_file": "blocks.json",

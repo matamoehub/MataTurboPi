@@ -261,6 +261,20 @@ def detect_is(robot, kind: str) -> bool:
     return bool(result.get("found"))
 
 
+def hand_move_is(robot, move: str) -> bool:
+    """sensor_hand_move_is block helper (Lesson 18's rock-paper-scissors
+    game). recognize_hands() already maps the raw gesture label to a game
+    move for us (result["first_move"]) -- see
+    MataTurboPi/lessons/lesson18. Missing camera/MediaPipe or no hand in
+    frame is "not this move", same no-crash-on-missing-feature pattern as
+    detect_is() above."""
+    try:
+        result = robot.vision.recognize_hands(show=False)
+    except Exception:
+        return False
+    return result.get("first_move") == move
+
+
 def _report_error(exc: Exception) -> None:
     message = _friendly_message(exc)
     block_id = _last_block_id or ""

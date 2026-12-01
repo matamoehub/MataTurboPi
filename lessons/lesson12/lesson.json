@@ -18,6 +18,12 @@
       "id": "level_2",
       "title": "Level 2 (Build Your Sequence)",
       "entry": "Lesson12.ipynb"
+    },
+    {
+      "id": "level_1_blocks",
+      "title": "Level 1 (Blocks)",
+      "entry": "Lesson12.blocks.json",
+      "kind": "blocks"
     }
   ]
 }

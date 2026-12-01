@@ -1,0 +1,66 @@
+{
+  "format": "turbopi-blocks-lesson",
+  "format_version": 1,
+  "template_id": "lesson11/level_1_blocks",
+  "template_version": 1,
+  "catalogue_min_version": 1,
+  "title": "Drive Around Cups",
+  "steps": [
+    {
+      "id": "step1",
+      "instructions": "## 1. Forward and back\nAdd a **move forward** block, then a **wait** block, then **move backward**.\n\nPress **Run** and watch how far the robot travels. Change the seconds number and run it again.",
+      "toolbox": ["when_run", "move_forward", "move_backward", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Snap move forward under when Run clicked, then move backward under that.",
+      "show_python": false
+    },
+    {
+      "id": "step2",
+      "instructions": "## 2. Turning\nNow add a **turn** block. Try turning left, then right.\n\nHow many seconds does a quarter-turn take on your robot?",
+      "toolbox": ["when_run", "move_forward", "move_backward", "move_turn", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "The turn block has a dropdown for left/right and a speed number too.",
+      "show_python": false
+    },
+    {
+      "id": "step3",
+      "instructions": "## 3. Drift around a cup\n**Drift** turns and moves forward at the same time — it's smoother than a plain turn for going around something.\n\nTry drifting left, then right, and finish with **stop moving**.",
+      "toolbox": ["when_run", "move_forward", "move_backward", "move_turn", "move_drift", "move_stop", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Always end with \"stop moving\" so the robot doesn't keep going after the program finishes.",
+      "show_python": false
+    },
+    {
+      "id": "step4",
+      "instructions": "## 4. Your route\nPlan a route around two or three cups using forward, turn, and drift blocks together. Tune the seconds on each block until the robot gets all the way around without hitting anything.",
+      "toolbox": ["when_run", "move_forward", "move_backward", "move_turn", "move_drift", "move_stop", "wait_seconds", "say_text"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Build it one block at a time and test after each one, rather than the whole route at once.",
+      "show_python": true
+    }
+  ]
+}

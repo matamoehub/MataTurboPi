@@ -26,8 +26,18 @@ def _load(path):
 
 
 def _catalogue_types():
+    """Every block type a lesson step's toolbox may legally name: this
+    repo's own custom blocks, plus the "blockly-core" stock Blockly
+    blocks toolbox.json already declares (text_print, controls_if, ...)
+    -- mirrors test_blocks_catalogue.py's own cross-check of the same
+    toolbox-vs-catalogue relationship."""
     catalogue = _load(_BLOCKS_DIR / "blocks.json")
-    return {entry["type"] for entry in catalogue["blocks"]}
+    types = {entry["type"] for entry in catalogue["blocks"]}
+    toolbox = _load(_BLOCKS_DIR / "toolbox.json")
+    for category in toolbox["default_categories"]:
+        if category.get("source") == "blockly-core":
+            types.update(category["block_types"])
+    return types
 
 
 def _schema():

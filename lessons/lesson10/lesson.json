@@ -9,6 +9,12 @@
       "id": "level_1",
       "title": "Level 1",
       "entry": "Workspace.ipynb"
+    },
+    {
+      "id": "level_1_blocks",
+      "title": "Level 1 (Blocks)",
+      "entry": "Workspace.blocks.json",
+      "kind": "blocks"
     }
   ]
 }

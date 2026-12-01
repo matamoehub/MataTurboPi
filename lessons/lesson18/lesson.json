@@ -11,6 +11,12 @@
       "id": "level_1",
       "title": "Level 1 (MediaPipe Vision)",
       "entry": "Lesson18.ipynb"
+    },
+    {
+      "id": "level_1_blocks",
+      "title": "Level 1 (Blocks)",
+      "entry": "Lesson18.blocks.json",
+      "kind": "blocks"
     }
   ]
 }

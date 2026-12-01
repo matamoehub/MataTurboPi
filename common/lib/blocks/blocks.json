@@ -575,6 +575,31 @@
       }
     },
     {
+      "type": "sensor_hand_move_is",
+      "category": "Sensors",
+      "is_advanced": true,
+      "python": "blocks_runtime.hand_move_is(myRobot, {MOVE})",
+      "shape": "value",
+      "json": {
+        "type": "sensor_hand_move_is",
+        "message0": "hand shows %1 ?",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "MOVE",
+            "options": [
+              ["rock", "\"rock\""],
+              ["paper", "\"paper\""],
+              ["scissors", "\"scissors\""]
+            ]
+          }
+        ],
+        "output": "Boolean",
+        "colour": 65,
+        "tooltip": "True when the camera sees a hand making that rock/paper/scissors shape."
+      }
+    },
+    {
       "type": "arm_gripper",
       "category": "Claw",
       "python": "myRobot.arm.{ACTION}()",
