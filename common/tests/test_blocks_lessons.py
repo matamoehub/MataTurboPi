@@ -118,6 +118,18 @@ def test_template_id_matches_a_lesson_json_level():
         assert level["entry"] == path.name, (
             f"{path}: lesson.json level entry '{level['entry']}' != template filename '{path.name}'"
         )
+        # Regression: robot_ops_web's blocks_templates.py resolves a
+        # template at lessons_cache/{lesson_id}/{level_id}/{entry} --
+        # the folder name must be the level id itself, not just "a"
+        # level_N folder the glob happens to match. Lessons 10-13/18
+        # originally shipped with their *.blocks.json sitting inside the
+        # existing level_1/ folder while declaring id "level_1_blocks",
+        # which 404'd as template_not_found on a real robot despite
+        # every other check here passing.
+        assert path.parent.name == level_id, (
+            f"{path}: sits in folder '{path.parent.name}' but its own level id is "
+            f"'{level_id}' -- robot_ops_web looks for {lesson_id}/{level_id}/{path.name}"
+        )
 
 
 if __name__ == "__main__":
