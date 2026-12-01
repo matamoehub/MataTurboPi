@@ -1,0 +1,116 @@
+# Blockly across the fleet — strategy
+
+**Status:** strategy only — nothing here is built. Written after reviewing the TurboPi PoC branches and the shared `robot_ops_web`/`robot-console` architecture.
+**Date:** 2026-11-09
+
+## 1. What actually exists today
+
+Only two branches anywhere in the fleet mention Blockly, and both are the same PoC, built and parked on 2026-10-11 — **not merged, not enabled for students**:
+
+- `MataTurboPi@feature/blockly-poc` — block catalogue (`common/lib/blocks/`: `manifest.json`, `blocks.json`, `generators.js`, `toolbox.json`) and a runtime helper (`common/lib/blocks_runtime.py`) that wraps `student_robot_v2` (`start()` / `blk(id)` / `finish()`). ~25 blocks. No `.blocks.json` lesson templates were actually authored — milestone M6 ("Lessons") in `docs/blockly_build_plan.md` was never started.
+- `robot_ops_web@feature/blockly-poc` — vendored Blockly 13.3.0, a `/blocks` page, run/stop/save routes, a subprocess runner with master-stop integration, and the "stop all robots" wiring. This got further than M0–M5 of the plan: page, catalogue serving and saving all work; "Lessons" and "Class sync" (Phase 2) are not started.
+
+So: **TurboPi only, PoC-depth, not production, not lesson-integrated.** `MataTonyPi`, `MataSpiderPi`, and `MataMentorPi` have no Blockly code at all. There is no local `MasterPi` repo, and `robot_ops_web`'s `armpi_pro` profile is an empty placeholder package — ArmPi has no `student_robot`-style library to generate blocks against yet.
+
+## 2. The reason this generalizes: two things are already shared
+
+This matters more than anything else in this doc, because it means multi-robot Blockly is **not** a redesign — it's running the same pattern four more times.
+
+**a) `robot_ops_web` already serves every robot type from one codebase.** `backend/robots/__init__.py` has a profile registry keyed by `ROBOT_TYPE` (`turbopi`, `spiderpi`, `tonypi`, plus a `generic` fallback and a reserved `armpi_pro` stub). Nav items, admin cards, and master-mode behaviour already branch per profile. The PoC's `/blocks` page, run/save routes and master-stop hook were built inside this same app — they just weren't yet made profile-aware (they assume TurboPi's library layout and stop sequence).
+
+**b) Every robot repo already has its own `student_robot_vN` library with a parallel shape.** TurboPi has `student_robot_v2.py`, TonyPi has `student_robot_v2.py`, SpiderPi has `student_robot_v1.py` *and* `student_robot_v2.py`, MentorPi has `student_robot_v3.py`. These are the existing Jupyter-lesson API — `myRobot.move`, `.eyes`, `.sound`, sensors, etc. — already built per robot to a consistent-ish naming convention. Blockly's entire design principle (from `docs/blockly_blocks_plan.md`, carried over unchanged below) is: **a block is a declarative template that emits one line of `myRobot.*` Python; the runtime just calls the existing library.** Because that library already exists per robot, each robot only needs its own *catalogue*, not a new abstraction layer.
+
+What does **not** exist yet: ArmPi has no `student_robot` library here (only a reserved vendor-wrapping stub), and there's no MasterPi repo in this workspace at all. Blockly can't be built against a Python API that doesn't exist — that's a prerequisite, not a Blockly task. Confirm with whoever owns those two products whether such a library exists elsewhere before promising them a timeline.
+
+## 3. Architecture: one pattern, four (or two, for now) implementations
+
+Keep the PoC's core design unchanged — it doesn't need to change to generalize:
+
+```
+<robot repo>/common/lib/blocks/        # catalogue: manifest.json, blocks.json, generators.js, toolbox.json
+<robot repo>/common/lib/blocks_runtime.py   # start()/blk(id)/finish(), friendly errors, built on THAT repo's student_robot_vN
+<robot repo>/lessons/lessonNN/level_N/*.blocks.json   # lesson templates, same bundle/sync path as notebooks
+
+robot_ops_web (shared app, profile-driven)
+  backend/robots/<profile>/            # already exists for turbopi/spiderpi/tonypi; add blocks-specific fields here
+  backend/routes/blocks.py             # already mostly generic: reads catalogue path + stop sequence from the active profile
+  backend/services/blocks_runner.py    # master-stop sequence needs a per-profile step list (wheels vs legs vs arm)
+```
+
+Split every block catalogue into two layers, same split Blockly naturally gives you:
+
+- **Core category (shared vocabulary, same block *names* everywhere):** move/turn/stop, wait, say, beep/sound, loops, logic, variables, math, a generic "distance sensor" block where the robot has one. Write this once conceptually; each robot repo still has its own `blocks.json`/`generators.js` copy (there's no shared Python/JS package across these repos today), but the TurboPi set is the template to copy and adapt — don't redesign it per robot.
+- **Robot-specific categories:** TurboPi keeps claw grab/place/ready and camera vision/gesture blocks. TonyPi needs action-group/gait blocks (`play_action("wave")`-style, matching `action_group_lib.py`) and head blocks. SpiderPi needs leg-gait and arm blocks (`student_spider.py`, `arm_lib.py`). MentorPi, if it's added, would need lidar/SLAM/autodrive blocks — that's a materially bigger lift than the others (its API surface is the largest of the four: `slam_lib`, `navigation_lib`, `multi_robot_lib`).
+
+The runtime pattern (`start()` / `blk(id)` / `finish()`, `\x1eBLK` trace markers, `None`-safe sensor wrapping, friendly-error mapping) is robot-agnostic *behaviour* — port the TurboPi `blocks_runtime.py` almost line-for-line into each repo, swapping only the `start()` call to that repo's own robot constructor (mirrors what `lesson_header.py` already does per robot).
+
+On the `robot_ops_web` side, the real per-robot work is narrower than it looks:
+- Catalogue route: read `common/lib/blocks/manifest.json` from whichever lesson bundle synced — already path-based, just needs to stop assuming TurboPi's layout.
+- Master stop: the kill-everything-then-`allstop()` sequence is TurboPi-specific (ROS `ros_move`, ROS-domain motors). SpiderPi/TonyPi/MentorPi each need their own equivalent "stop whatever could move the motors" step — check what each already uses for its existing e-stop / "stop all robots" command in `robot-console` today and reuse that, don't invent a new one.
+- Nav + `BLOCKS_ENABLED`: already a per-robot `.env` flag pattern; extend the same flag to each profile.
+
+## 4. Lesson strategy — don't convert all ~67 Jupyter lessons
+
+Current lesson counts: TurboPi 18, TonyPi 16, SpiderPi 13, MentorPi 20. Converting every one to blocks is the wrong goal — some lessons exist specifically to teach Python syntax, and a 1:1 port would just be redundant content to maintain twice.
+
+Instead, treat Blockly as **an additional level inside existing lessons**, which is exactly what `robot-console`'s data model already supports without any console changes:
+
+- `robot-console/services/lessons.py` already has a `level_kind` concept (`option` / `level` / `demo`) for picking between variants of a lesson. Add `"blocks"` as another `level_kind` value. **The teacher's lesson-type picker in `robot-console` needs zero redesign** — it already renders whatever levels/options a lesson declares; it just gains one more kind to show, matching the TurboPi build plan's explicit scope decision ("No changes to lesson selection in robot-console").
+- On the student side, `robot_ops_web`'s lesson-open routing was already designed (not built) to dispatch on file kind: `.ipynb` → Jupyter, `.blocks.json` → `/blocks?file=…`. That's the only piece of "lesson type" logic that needs building, and it's robot-agnostic once built.
+- **Tier lessons, don't blanket-convert them:** pick the first third of each robot's curriculum — move/turn, sensors, sound, simple sequencing/loops, the stuff that's about *robot concepts* rather than *Python syntax* — and give those a blocks level. Leave advanced/project lessons (vision pipelines, SLAM, multi-step claw routines) Python-only; that's where real text-coding skill-building belongs, and it's also where blocks would need the biggest, ugliest custom-block surface for the least pedagogical payoff.
+- **Reuse content, don't rewrite it:** each Jupyter lesson's existing markdown cells are already the step-by-step instructions. Authoring a blocks level = extracting that markdown into the `*.blocks.json` steps array (TurboPi's `lesson_schema.json` already defines this shape) plus picking a per-step toolbox subset — not writing new pedagogy.
+
+## 5. Teacher / student flow — confirms the user's model, no new design needed
+
+- **Teacher (`robot-console`):** picks a lesson and a level, same UI as today, once "blocks" is a valid `level_kind`. No visibility into block contents is required for v1; Phase 2 of the original plan already scoped a read-only "view a student's blocks" console feature (S8) as a later nice-to-have, not a blocker.
+- **Student (`robot_ops_web`, the "code pad"):** opens the assigned lesson; if it's a blocks level, lands on `/blocks?lesson=…` instead of Jupyter, with per-step palette, starter blocks, Run/Stop, and autosave into the same workspace-sync path notebooks already use. This is already built for TurboPi in the PoC branch (M1–M5) and just needs M6 (lesson templates) finished, then the same shape ported per robot.
+
+## 6. Rollout order
+
+1. **Finish TurboPi first, all the way.** Build M6 (lesson templates — at least 3–4 real blocks levels ported from early TurboPi lessons) and M7 (PoC review), then Phase 2 (class sync hardening) from `docs/blockly_build_plan.md`. Don't fork effort across four robots before one of them has been through a real class. The sync and master-stop reliability work is the risky part, not the block catalogue — proving it once is cheaper than debugging it in four repos at once.
+2. **Port to SpiderPi next.** It's the most different movement model (legs, not wheels) and the best stress test of whether "core" blocks really stay robot-agnostic. Build `common/lib/blocks/` there against `student_robot_v2`/`student_spider`, port `blocks_runtime.py`, add SpiderPi's stop sequence to `robot_ops_web`, author 3–4 blocks levels from its 13 existing lessons.
+3. **Port to TonyPi.** Action-group/gait blocks are the main new category; otherwise same steps as step 2.
+4. **MentorPi, if wanted** — flagged by the user's "all the Pi robots" but not explicitly named; it's already in the fleet and already has `student_robot_v3`, so it's a candidate, but its lesson surface (SLAM, lidar, multi-robot) is the largest and least "beginner block" shaped of the four. Treat as lower priority than SpiderPi/TonyPi unless there's a specific class need.
+5. **ArmPi and MasterPi are blocked on a prerequisite, not sequencing.** Neither has a `student_robot`-style library in this workspace. Before scheduling Blockly work for either, confirm (a) whether that product is actually in classroom use, and (b) whether an equivalent student library exists elsewhere or needs to be built from scratch — that's a bigger project than Blockly itself.
+
+## 7. Open decisions
+
+1. **Shared code vs. copy-per-repo.** These are separate git repos with no shared Python/JS package pipeline today (lesson code is already duplicated per robot, e.g. each has its own `lesson_header.py`). Default: copy-and-adapt the TurboPi `blocks_runtime.py`/generator-interpreter pattern into each repo, same as existing convention. Flag if you'd rather stand up a shared internal package — bigger upfront cost, less drift later.
+2. **Who owns cross-repo consistency** of the "core" block vocabulary (so "move forward" means the same reading-level thing on a SpiderPi and a TurboPi) — one person/workstream reviewing each new catalogue against TurboPi's, or independent per-robot authoring.
+3. **MasterPi/ArmPi scope** — confirm whether these are real near-term targets before they're in a rollout plan at all.
+
+## 8. Implementation checklist — TurboPi, SpiderPi, TonyPi
+
+This is the concrete task list for the three robots actually in scope now, plus the two integration points the PoC never reached: `robot_ops_web` saving block work up to `robot-classroom` (the cloud class store), and the simulator.
+
+### 8.1 Per-robot repo work (`MataTurboPi` done as PoC; `MataSpiderPi`, `MataTonyPi` net-new)
+
+For each robot repo:
+- [ ] `common/lib/blocks/manifest.json`, `blocks.json`, `generators.js`, `toolbox.json` — port TurboPi's catalogue structure; keep the **core** block set (move/turn/stop, wait, say, beep, loops/logic/variables) with the same block *names*, swap the generator's emitted Python to that robot's own `student_robot_vN` calls (SpiderPi: `student_robot_v2.py`/`student_spider.py`; TonyPi: `student_robot_v2.py` + `action_group_lib.py` for gaits). Add the robot-specific category (SpiderPi: legs/arm; TonyPi: action groups/head).
+- [ ] `common/lib/blocks_runtime.py` — port near-verbatim (`start()`/`blk(id)`/`finish()`, friendly-error wrapper, `None`-safe sensor wrapping), only changing the `start()` call to that repo's own robot constructor, same pattern `lesson_header.py` already follows per robot.
+- [ ] `common/tests/test_blocks_catalogue.py`, `test_blocks_runtime.py` — copy TurboPi's test shape: every block has a generator, every generator output `compile()`s, golden-layout tests, fake-robot runtime tests.
+- [ ] `lessons/lessonNN/level_1/*.blocks.json` — at least 2–3 blocks levels per robot, authored from the "tiered, early lessons only" list in §4, reusing each lesson's existing notebook markdown as step instructions.
+
+### 8.2 `robot_ops_web` — generalize the PoC off TurboPi-only assumptions
+
+- [ ] Catalogue route (`GET /api/blocks/catalogue`) — stop assuming TurboPi's `common/lib` layout; resolve from whichever profile is active (`ROBOT_TYPE` → `backend/robots/<profile>/`), same lesson-cache-then-`/opt/robot/common/lib` preference order already used.
+- [ ] Master-stop sequence (`services/blocks_runner.py` / `services/commands.py`) — the kill-then-`allstop()` sequence is TurboPi's ROS/wheel motors; SpiderPi and TonyPi need their own "stop whatever could move" step. Reuse each robot's existing **stop all robots** mechanism already wired into `robot-console` rather than inventing a new one per robot.
+- [ ] `backend/robots/spiderpi/__init__.py`, `backend/robots/tonypi/__init__.py` — add `blocks` nav item + `BLOCKS_ENABLED` flag, matching `turbopi/__init__.py`.
+- [ ] `lessons.js` / `lessons.html` current-lesson card — branch "Open in Jupyter" vs **"Open in Blockly"** on the `entry` file extension (`.ipynb` vs `.blocks.json`), per the mockup from earlier in this session. Same branch in the backend's `/api/lesson/open` handler — skip the `svc_op("jupyter", "start")` call for blocks lessons.
+- [ ] `/blocks` page step-runner (M6, never built) — instructions panel (Markdown) + Next/Back + per-step toolbox + locked starter blocks + hint + `show_python`, reading a `.blocks.json`'s `steps[]`. Build once, robot-agnostic — it only renders whatever catalogue/template the active robot served.
+- [ ] Saving (M5 pattern, already built for TurboPi) — applies unchanged to SpiderPi/TonyPi once their catalogues exist: atomic write, `.blocks_history/`, same workspace path a notebook would use, `.blocks_run` excluded from sync.
+
+### 8.3 `robot-classroom` — saving block work to the cloud class store
+
+Good news: **no schema change needed.** `backend/models/workspace.py`'s `Workspace` row is just a `student_id` + `lesson_id` + `storage_path` pointer to a directory — it doesn't know or care whether that directory holds `.ipynb` or `.blocks.json` files. A block lesson's workspace is seeded, synced, and restored through the exact same path as a notebook workspace today (`workspace_service.py`: `seed_workspace_from_lesson`, `copy_shared_library_tree`, the `/workspaces/{id}/sync` route).
+
+What actually needs checking/building:
+- [ ] `seed_workspace_from_lesson` — confirm it copies a `.blocks.json` entry the same way it copies an `.ipynb` entry when materialising a new workspace (it's generic file-copy today, but verify nothing filters by extension).
+- [ ] `should_skip_support_path` / sync filtering — add `.blocks_run/` and `.blocks_history/` to whatever list already excludes notebook checkpoint cruft (`ops_web` already does this locally per the PoC plan; `robot-classroom`'s mirror of the same workspace needs the same exclusion so history files don't bloat the cloud copy).
+- [ ] This is exactly the Phase 2 "class sync" work the original build plan scoped (S0–S8) and gated student release on — it was never started. Treat finishing it as a precondition for any of the three robots going to real students, not just TurboPi.
+
+### 8.4 Simulator — flagged for later, not scoped yet
+
+`robot-simulator` (its own repo, "extracted from robot-classroom") already runs a browser-based simulator for `mataturbopi` and `mataspiderpi` (not yet TonyPi), and `robot-classroom/backend/services/workspace_service.py` already has simulator plumbing — `build_student_sim_runtime_root`, `build_student_sim_state_path`, `build_v2_sim_state_path`, `bundled_simulator_root(robot_type)`. This matters for Blockly because of §3's core design point: a block only ever emits `myRobot.*` Python. **If the simulator's per-robot-type model implements the same `student_robot_vN` method surface the real hardware does, a generated block program should run against the simulator with no changes to the catalogue or runtime at all** — only `blocks_runner.py`'s `start()` call would need to target the simulator backend instead of the real robot process.
+
+Not scoped or built. Marking it here as the integration point to come back to once the simulator's TurboPi/SpiderPi method surface is confirmed to match `student_robot_v2`'s — and once TonyPi is added to `robot-simulator` at all.
