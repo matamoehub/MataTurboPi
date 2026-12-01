@@ -1,0 +1,52 @@
+{
+  "format": "turbopi-blocks-lesson",
+  "format_version": 1,
+  "template_id": "lesson24/level_1",
+  "template_version": 1,
+  "catalogue_min_version": 1,
+  "title": "Say Hello",
+  "steps": [
+    {
+      "id": "step1",
+      "instructions": "## 1. Make it talk\nDrag in a **say** block and a **wait** block, then press **Run**.\n\nTry changing the words before you run it again.",
+      "toolbox": ["when_run", "say_text", "wait_seconds"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Snap the say block onto the bottom of \"when Run clicked\", then add wait after it.",
+      "show_python": false
+    },
+    {
+      "id": "step2",
+      "instructions": "## 2. Add a light show\nAdd a **set eyes to** block and a **beep** block so the robot lights up and makes a sound too.",
+      "toolbox": ["when_run", "say_text", "wait_seconds", "eyes_set_color", "buzzer_beep"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "The eyes block has a colour dropdown — try a few colours.",
+      "show_python": false
+    },
+    {
+      "id": "step3",
+      "instructions": "## 3. Say hello and go\nFinish by making the robot drive forward a little after it says hello.",
+      "toolbox": ["when_run", "say_text", "wait_seconds", "eyes_set_color", "buzzer_beep", "move_forward", "move_stop"],
+      "starter": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [{"type": "when_run", "id": "start_block", "x": 480, "y": 40}]
+        }
+      },
+      "locked": ["start_block"],
+      "hint": "Add \"move forward\" after the eyes and beep, then \"stop moving\" at the end.",
+      "show_python": true
+    }
+  ]
+}
