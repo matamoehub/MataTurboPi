@@ -140,11 +140,13 @@ Not scoped or built. Marking it here as the integration point to come back to on
 - **`robot-console`:** confirmed a teacher can already assign any Blockly level with zero console changes (the level picker is generic); added a per-class "Preferred tool" bias so the Level dropdown defaults toward a class's usual track.
 - **Ops:** `BLOCKS_ENABLED` is a normal per-robot flag (dropped the "staff-only PoC" framing/wording); a blocks-catalogue health check is folded into `/api/health/robot`.
 - **Two real bugs found and fixed via actual hardware use** (not caught by any test beforehand): a stale cache-bust version string meant a browser never picked up new `lessons.js`/`blocks.js` after a deploy; the new lesson templates' folder names didn't match their own level ids, so `robot_ops_web`'s path builder 404'd them as `template_not_found`. Both now have regression guards.
+- **Cross-robot sync for block work.** `.blocks_run/` and `.blocks_history/` added to the sync exclusion list (same role `.ipynb_checkpoints` plays for notebooks) — confirmed by test that a student's actual saved work (`.blocks_progress.json`, `freeplay.blocks.json`) already rides the same no-`.ipynb`-filtering zip path notebooks use, with the scratch/history dirs no longer tagging along.
+- **"Browse my previous Blockly work."** New `GET /api/blocks/my-work` + a card on the Backups page: every lesson (plus free-play) a student has saved progress for, newest first, human titles, one click back in. Linked from the Blocks page topbar too.
 
 ### 9.2 Left to do
 
-- **Finish verifying on hardware.** The folder-name fix (just now) hasn't been confirmed working live yet — that's the immediate next step, not a new feature.
-- **Phase 2 — class sync to `robot-classroom` (§8.3).** Analysis done, no code written. This is the one marked as a precondition for real student use in the original PoC plan, not just a nice-to-have — block work isn't yet proven to survive the same way notebook work does across robots/consoles.
+- **Finish verifying on hardware — still open.** Neither the folder-name fix nor the cross-robot sync / browse-work work above has been confirmed live on a real robot yet.
+- **Phase 2 — class sync to `robot-classroom` (§8.3).** Still analysis-only on the `robot-classroom` side specifically (the cloud class store) — the `robot_ops_web`-side half of this (what actually goes into the sync zip) is now done, above. `robot-classroom`'s own seeding/filtering (§8.3's checklist) is still unverified.
 - **SpiderPi / TonyPi (§8.1–8.2).** Not started. Everything in §9.1 is TurboPi-only; `robot_ops_web`'s catalogue route and master-stop sequence are still TurboPi-hardcoded.
 - **ArmPi / MasterPi.** Still blocked on a prerequisite outside this work: neither has a `student_robot`-style library in this workspace.
 - **Simulator (§8.5).** Not scoped.
