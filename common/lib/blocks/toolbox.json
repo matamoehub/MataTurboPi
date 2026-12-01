@@ -68,7 +68,7 @@
     {
       "name": "Text",
       "colour": "160",
-      "block_types": ["text"],
+      "block_types": ["text", "text_print"],
       "source": "blockly-core"
     },
     {
