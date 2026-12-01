@@ -109,7 +109,20 @@ What actually needs checking/building:
 - [ ] `should_skip_support_path` / sync filtering — add `.blocks_run/` and `.blocks_history/` to whatever list already excludes notebook checkpoint cruft (`ops_web` already does this locally per the PoC plan; `robot-classroom`'s mirror of the same workspace needs the same exclusion so history files don't bloat the cloud copy).
 - [ ] This is exactly the Phase 2 "class sync" work the original build plan scoped (S0–S8) and gated student release on — it was never started. Treat finishing it as a precondition for any of the three robots going to real students, not just TurboPi.
 
-### 8.4 Simulator — flagged for later, not scoped yet
+### 8.4 `robot-console` — per-class lesson track preference (not built)
+
+Raised 2026-12-01: teachers need to set, per class, whether that class defaults to the Python/Jupyter lesson track or the Blockly track — not just pick individual lessons, which is all `robot-console` supports today.
+
+**Confirmed gap:** `services/classes.py` stores classes as plain dicts in `classes.json`; lesson selection is per-lesson/per-level (the `level_kind` — option/level/demo — discussed in §4) with no class-wide track field at all.
+
+**The pattern to copy already exists in the same file.** `services/classes.py:143`, `_set_class_preferred_robot_type(class_code, preferred_robot_type)` — loads classes under `_CLASSES_LOCK`, sets one field on the matching class dict, saves. A `lesson_track` field (`"python"` / `"blocks"`) is the same shape: same lock, same load-mutate-save, same kind of admin route and UI control `preferred_robot_type` already has.
+
+- [ ] `services/classes.py` — add `_set_class_lesson_track(class_code, lesson_track)`, mirroring `_set_class_preferred_robot_type`.
+- [ ] Admin route + UI control for it, next to wherever `preferred_robot_type` is set today.
+- [ ] Decide what it actually gates: at minimum, it should bias which level `robot_ops_web` shows as the default "Open" target (teacher-assigned card and the browsable "All lessons" grid) when a lesson has both a `.ipynb` and a `.blocks.json` level for the same content — on top of, not instead of, the per-level `kind` flag from §4. A class set to "blocks" shouldn't have to click past the Python level every time a lesson offers both.
+- [ ] Not a hard gate on its own (a class track doesn't need to *block* opening the other track) unless a teacher control for that is wanted later — start as a default/bias, decide separately if it should become a lock.
+
+### 8.5 Simulator — flagged for later, not scoped yet
 
 `robot-simulator` (its own repo, "extracted from robot-classroom") already runs a browser-based simulator for `mataturbopi` and `mataspiderpi` (not yet TonyPi), and `robot-classroom/backend/services/workspace_service.py` already has simulator plumbing — `build_student_sim_runtime_root`, `build_student_sim_state_path`, `build_v2_sim_state_path`, `bundled_simulator_root(robot_type)`. This matters for Blockly because of §3's core design point: a block only ever emits `myRobot.*` Python. **If the simulator's per-robot-type model implements the same `student_robot_vN` method surface the real hardware does, a generated block program should run against the simulator with no changes to the catalogue or runtime at all** — only `blocks_runner.py`'s `start()` call would need to target the simulator backend instead of the real robot process.
 
