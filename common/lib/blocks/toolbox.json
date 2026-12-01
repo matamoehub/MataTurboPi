@@ -1,0 +1,92 @@
+{
+  "format": "turbopi-block-toolbox",
+  "format_version": 1,
+  "kind": "categoryToolbox",
+  "default_categories": [
+    {
+      "name": "Events",
+      "colour": "290",
+      "block_types": ["when_run"]
+    },
+    {
+      "name": "Move",
+      "colour": "160",
+      "block_types": ["move_forward", "move_backward", "move_strafe", "move_turn", "move_stop", "move_drift", "wait_seconds"]
+    },
+    {
+      "name": "Eyes",
+      "colour": "300",
+      "block_types": ["eyes_set_color", "eyes_off", "eyes_on", "eyes_wink"]
+    },
+    {
+      "name": "more",
+      "colour": "300",
+      "block_types": ["eyes_set_rgb", "eyes_start_blink", "eyes_stop_blink"]
+    },
+    {
+      "name": "Sound",
+      "colour": "20",
+      "block_types": ["say_text", "buzzer_beep", "buzzer_horn"]
+    },
+    {
+      "name": "more",
+      "colour": "20",
+      "block_types": ["buzzer_play_notes", "voice_set_volume"]
+    },
+    {
+      "name": "Camera",
+      "colour": "260",
+      "block_types": ["camera_center", "camera_look", "camera_nod", "camera_shake", "camera_glance"]
+    },
+    {
+      "name": "Sensors",
+      "colour": "65",
+      "block_types": ["sensor_distance_cm", "sensor_ball_direction_is", "sensor_is_closer_than"]
+    },
+    {
+      "name": "more",
+      "colour": "65",
+      "block_types": ["sensor_hsv_direction_is", "sensor_detect"]
+    },
+    {
+      "name": "Claw",
+      "colour": "210",
+      "block_types": ["arm_test", "arm_ready", "arm_grab", "arm_place", "arm_gripper", "arm_lift"]
+    },
+    {
+      "name": "Logic",
+      "colour": "210",
+      "block_types": ["controls_if", "logic_compare", "logic_operation", "logic_boolean", "logic_negate"],
+      "source": "blockly-core"
+    },
+    {
+      "name": "Loops",
+      "colour": "120",
+      "block_types": ["controls_repeat_ext", "controls_whileUntil"],
+      "source": "blockly-core"
+    },
+    {
+      "name": "Text",
+      "colour": "160",
+      "block_types": ["text"],
+      "source": "blockly-core"
+    },
+    {
+      "name": "Math",
+      "colour": "230",
+      "block_types": ["math_number", "math_arithmetic"],
+      "source": "blockly-core"
+    },
+    {
+      "name": "Functions",
+      "colour": "290",
+      "block_types": ["procedures_defnoreturn", "procedures_callnoreturn"],
+      "source": "blockly-core"
+    },
+    {
+      "name": "Notes",
+      "colour": "0",
+      "block_types": ["note_text"]
+    }
+  ]
+}

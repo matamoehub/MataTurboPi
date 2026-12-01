@@ -1,0 +1,16 @@
+{
+  "id": "lesson24",
+  "title": "Lesson 24 — Say Hello (Blocks)",
+  "description": "A first block-coding lesson: make the robot talk, light up, and move using drag-and-drop blocks instead of Python.",
+  "summary": "Snap blocks together to make the robot talk, light up, and drive forward.",
+  "tags": ["Robot control", "Sound & voice", "Expression"],
+  "has_demo": false,
+  "levels": [
+    {
+      "id": "level_1",
+      "title": "Level 1 (Blocks)",
+      "entry": "Lesson24.blocks.json",
+      "kind": "blocks"
+    }
+  ]
+}

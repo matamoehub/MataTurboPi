@@ -1,0 +1,614 @@
+{
+  "format": "turbopi-block-catalogue",
+  "format_version": 1,
+  "blocks": [
+    {
+      "type": "when_run",
+      "category": "Events",
+      "python": null,
+      "is_event_root": true,
+      "json": {
+        "type": "when_run",
+        "message0": "when Run clicked",
+        "nextStatement": null,
+        "colour": 290,
+        "tooltip": "The program starts here. Every program needs exactly one of these.",
+        "deletable": false,
+        "movable": false
+      }
+    },
+    {
+      "type": "move_forward",
+      "category": "Move",
+      "python": "myRobot.move.forward(seconds={SECONDS}, speed={SPEED})",
+      "json": {
+        "type": "move_forward",
+        "message0": "move forward for %1 seconds at speed %2",
+        "args0": [
+          {"type": "field_number", "name": "SECONDS", "value": 1, "min": 0, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "SPEED", "value": 60, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Drive forward for a number of seconds."
+      }
+    },
+    {
+      "type": "move_backward",
+      "category": "Move",
+      "python": "myRobot.move.backward(seconds={SECONDS}, speed={SPEED})",
+      "json": {
+        "type": "move_backward",
+        "message0": "move backward for %1 seconds at speed %2",
+        "args0": [
+          {"type": "field_number", "name": "SECONDS", "value": 1, "min": 0, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "SPEED", "value": 60, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Drive backward for a number of seconds."
+      }
+    },
+    {
+      "type": "move_strafe",
+      "category": "Move",
+      "python": "myRobot.move.{DIRECTION}(seconds={SECONDS}, speed={SPEED})",
+      "json": {
+        "type": "move_strafe",
+        "message0": "strafe %1 for %2 seconds at speed %3",
+        "args0": [
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["left", "left"], ["right", "right"]]},
+          {"type": "field_number", "name": "SECONDS", "value": 0.5, "min": 0, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "SPEED", "value": 60, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Strafe sideways (sliding, not turning) for a number of seconds."
+      }
+    },
+    {
+      "type": "move_turn",
+      "category": "Move",
+      "python": "myRobot.move.turn_{DIRECTION}(seconds={SECONDS}, speed={SPEED})",
+      "json": {
+        "type": "move_turn",
+        "message0": "turn %1 for %2 seconds at speed %3",
+        "args0": [
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["left", "left"], ["right", "right"]]},
+          {"type": "field_number", "name": "SECONDS", "value": 0.3, "min": 0, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "SPEED", "value": 60, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Turn on the spot for a number of seconds."
+      }
+    },
+    {
+      "type": "move_stop",
+      "category": "Move",
+      "python": "myRobot.stop()",
+      "json": {
+        "type": "move_stop",
+        "message0": "stop moving",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Stop the motors right away."
+      }
+    },
+    {
+      "type": "wait_seconds",
+      "category": "Move",
+      "python": "time.sleep({SECONDS})",
+      "json": {
+        "type": "wait_seconds",
+        "message0": "wait %1 seconds",
+        "args0": [
+          {"type": "field_number", "name": "SECONDS", "value": 1, "min": 0, "max": 30, "precision": 0.1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Pause the program for a number of seconds."
+      }
+    },
+    {
+      "type": "eyes_set_color",
+      "category": "Eyes",
+      "python": "myRobot.eyes.set_both({COLOR})",
+      "json": {
+        "type": "eyes_set_color",
+        "message0": "set eyes to %1",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "COLOR",
+            "options": [
+              ["red", "255, 0, 0"],
+              ["green", "0, 255, 0"],
+              ["blue", "0, 0, 255"],
+              ["yellow", "255, 255, 0"],
+              ["off", "0, 0, 0"]
+            ]
+          }
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Change the colour of both eyes."
+      }
+    },
+    {
+      "type": "say_text",
+      "category": "Sound",
+      "python": "myRobot.voice.say({TEXT})",
+      "json": {
+        "type": "say_text",
+        "message0": "say %1",
+        "args0": [
+          {"type": "input_value", "name": "TEXT", "check": "String"}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 20,
+        "tooltip": "Speak some text out loud."
+      }
+    },
+    {
+      "type": "buzzer_beep",
+      "category": "Sound",
+      "python": "myRobot.buzzer.beep(freq=1000, duration_s=0.2)",
+      "json": {
+        "type": "buzzer_beep",
+        "message0": "beep",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 20,
+        "tooltip": "Play a short beep."
+      }
+    },
+    {
+      "type": "buzzer_horn",
+      "category": "Sound",
+      "python": "myRobot.horn()",
+      "json": {
+        "type": "buzzer_horn",
+        "message0": "honk horn",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 20,
+        "tooltip": "Play the horn sound."
+      }
+    },
+    {
+      "type": "camera_center",
+      "category": "Camera",
+      "python": "myRobot.camera.center()",
+      "json": {
+        "type": "camera_center",
+        "message0": "camera look centre",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Point the camera head straight ahead."
+      }
+    },
+    {
+      "type": "camera_look",
+      "category": "Camera",
+      "python": "myRobot.camera.{DIRECTION}(amplitude={AMPLITUDE})",
+      "json": {
+        "type": "camera_look",
+        "message0": "camera look %1 by %2",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "DIRECTION",
+            "options": [["left", "left"], ["right", "right"], ["up", "up"], ["down", "down"]]
+          },
+          {"type": "field_number", "name": "AMPLITUDE", "value": 250, "min": 0, "max": 500, "precision": 10}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Turn the camera head to look a direction and hold it there."
+      }
+    },
+    {
+      "type": "camera_nod",
+      "category": "Camera",
+      "python": "myRobot.camera.nod()",
+      "json": {
+        "type": "camera_nod",
+        "message0": "camera nod (yes)",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Nod the camera head up and down, like saying yes."
+      }
+    },
+    {
+      "type": "camera_shake",
+      "category": "Camera",
+      "python": "myRobot.camera.shake()",
+      "json": {
+        "type": "camera_shake",
+        "message0": "camera shake (no)",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Shake the camera head left and right, like saying no."
+      }
+    },
+    {
+      "type": "sensor_distance_cm",
+      "category": "Sensors",
+      "python": "blocks_runtime.distance_cm_or(myRobot, 999)",
+      "shape": "value",
+      "json": {
+        "type": "sensor_distance_cm",
+        "message0": "distance (cm)",
+        "output": "Number",
+        "colour": 65,
+        "tooltip": "How far away the nearest thing in front is, in centimetres. Reports 999 when nothing is in range."
+      }
+    },
+    {
+      "type": "sensor_ball_direction_is",
+      "category": "Sensors",
+      "python": "blocks_runtime.ball_direction_is(myRobot, {COLOR}, {DIRECTION})",
+      "shape": "value",
+      "json": {
+        "type": "sensor_ball_direction_is",
+        "message0": "ball %1 is %2 ?",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "COLOR",
+            "options": [["red", "\"red\""], ["green", "\"green\""], ["blue", "\"blue\""]]
+          },
+          {
+            "type": "field_dropdown",
+            "name": "DIRECTION",
+            "options": [["left", "\"left\""], ["center", "\"center\""], ["right", "\"right\""], ["lost", "\"lost\""]]
+          }
+        ],
+        "output": "Boolean",
+        "colour": 65,
+        "tooltip": "True when the camera sees that colour ball in that direction."
+      }
+    },
+    {
+      "type": "arm_test",
+      "category": "Claw",
+      "python": "myRobot.arm.test()",
+      "json": {
+        "type": "arm_test",
+        "message0": "test claw",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Move the claw through its full range so you can check it works. Does nothing on a robot with no claw."
+      }
+    },
+    {
+      "type": "arm_ready",
+      "category": "Claw",
+      "python": "myRobot.arm.ready()",
+      "json": {
+        "type": "arm_ready",
+        "message0": "claw ready",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Open the claw and set the arm to a middle height."
+      }
+    },
+    {
+      "type": "arm_grab",
+      "category": "Claw",
+      "python": "myRobot.arm.grab()",
+      "json": {
+        "type": "arm_grab",
+        "message0": "grab with claw",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Open, lower, close, raise — picks up whatever is in front of the claw."
+      }
+    },
+    {
+      "type": "arm_place",
+      "category": "Claw",
+      "python": "myRobot.arm.place()",
+      "json": {
+        "type": "arm_place",
+        "message0": "put down with claw",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Lower, open, raise — puts down whatever the claw is holding."
+      }
+    },
+    {
+      "type": "move_drift",
+      "category": "Move",
+      "python": "myRobot.move.drift_{DIRECTION}(seconds={SECONDS}, speed={SPEED})",
+      "json": {
+        "type": "move_drift",
+        "message0": "drift %1 for %2 seconds at speed %3",
+        "args0": [
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["left", "left"], ["right", "right"]]},
+          {"type": "field_number", "name": "SECONDS", "value": 1, "min": 0, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "SPEED", "value": 60, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 160,
+        "tooltip": "Drift sideways while curving (a blend of strafe and turn) for a number of seconds."
+      }
+    },
+    {
+      "type": "eyes_off",
+      "category": "Eyes",
+      "python": "myRobot.eyes.off()",
+      "json": {
+        "type": "eyes_off",
+        "message0": "turn eyes off",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Turn both eyes off."
+      }
+    },
+    {
+      "type": "eyes_on",
+      "category": "Eyes",
+      "python": "myRobot.eyes.on()",
+      "json": {
+        "type": "eyes_on",
+        "message0": "turn eyes on",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Turn both eyes back on (a friendly default colour)."
+      }
+    },
+    {
+      "type": "eyes_wink",
+      "category": "Eyes",
+      "python": "myRobot.eyes.wink(side={SIDE})",
+      "json": {
+        "type": "eyes_wink",
+        "message0": "wink %1 eye",
+        "args0": [
+          {"type": "field_dropdown", "name": "SIDE", "options": [["left", "\"left\""], ["right", "\"right\""]]}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Wink one eye, then turn it back on."
+      }
+    },
+    {
+      "type": "eyes_start_blink",
+      "category": "Eyes",
+      "is_advanced": true,
+      "python": "myRobot.eyes.start_blink(every_s={EVERY_S}, blank_s={BLANK_S})",
+      "json": {
+        "type": "eyes_start_blink",
+        "message0": "start blinking every %1 s for %2 s",
+        "args0": [
+          {"type": "field_number", "name": "EVERY_S", "value": 3, "min": 0.2, "max": 30, "precision": 0.1},
+          {"type": "field_number", "name": "BLANK_S", "value": 0.5, "min": 0.1, "max": 5, "precision": 0.1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Keep blinking in the background until stopped."
+      }
+    },
+    {
+      "type": "eyes_stop_blink",
+      "category": "Eyes",
+      "is_advanced": true,
+      "python": "myRobot.eyes.stop_blink()",
+      "json": {
+        "type": "eyes_stop_blink",
+        "message0": "stop blinking",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Stop the background blinking started by \"start blinking\"."
+      }
+    },
+    {
+      "type": "camera_glance",
+      "category": "Camera",
+      "python": "myRobot.camera.glance_{DIRECTION}(amplitude={AMPLITUDE})",
+      "json": {
+        "type": "camera_glance",
+        "message0": "glance %1 by %2",
+        "args0": [
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["left", "left"], ["right", "right"]]},
+          {"type": "field_number", "name": "AMPLITUDE", "value": 250, "min": 0, "max": 500, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Quick look to one side, then back to centre."
+      }
+    },
+    {
+      "type": "buzzer_play_notes",
+      "category": "Sound",
+      "is_advanced": true,
+      "python": "myRobot.buzzer.play_notes({SCORE}, bpm={BPM})",
+      "json": {
+        "type": "buzzer_play_notes",
+        "message0": "play notes %1 at %2 bpm",
+        "args0": [
+          {"type": "input_value", "name": "SCORE", "check": "String"},
+          {"type": "field_number", "name": "BPM", "value": 120, "min": 30, "max": 300, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 20,
+        "tooltip": "Play a tune, e.g. \"C4:1 D4:1 E4:2\" -- note name, octave, then beats."
+      }
+    },
+    {
+      "type": "voice_set_volume",
+      "category": "Sound",
+      "is_advanced": true,
+      "python": "myRobot.voice.set_volume({PERCENT})",
+      "json": {
+        "type": "voice_set_volume",
+        "message0": "set voice volume to %1 %",
+        "args0": [
+          {"type": "field_number", "name": "PERCENT", "value": 80, "min": 0, "max": 100, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 20,
+        "tooltip": "Set how loud \"say\" and sounds are, as a percentage."
+      }
+    },
+    {
+      "type": "sensor_is_closer_than",
+      "category": "Sensors",
+      "python": "myRobot.sonar.is_closer_than({THRESHOLD_CM})",
+      "shape": "value",
+      "json": {
+        "type": "sensor_is_closer_than",
+        "message0": "something closer than %1 cm ?",
+        "args0": [
+          {"type": "field_number", "name": "THRESHOLD_CM", "value": 15, "min": 0, "max": 400, "precision": 1}
+        ],
+        "output": "Boolean",
+        "colour": 65,
+        "tooltip": "True only if something is in range AND closer than this distance."
+      }
+    },
+    {
+      "type": "sensor_hsv_direction_is",
+      "category": "Sensors",
+      "is_advanced": true,
+      "python": "blocks_runtime.hsv_direction_is(myRobot, {LOWER_H}, {LOWER_S}, {LOWER_V}, {UPPER_H}, {UPPER_S}, {UPPER_V}, {DIRECTION})",
+      "shape": "value",
+      "json": {
+        "type": "sensor_hsv_direction_is",
+        "message0": "custom colour H %1 S %2 V %3 to H %4 S %5 V %6 is %7 ?",
+        "args0": [
+          {"type": "field_number", "name": "LOWER_H", "value": 20, "min": 0, "max": 179, "precision": 1},
+          {"type": "field_number", "name": "LOWER_S", "value": 100, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_number", "name": "LOWER_V", "value": 100, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_number", "name": "UPPER_H", "value": 40, "min": 0, "max": 179, "precision": 1},
+          {"type": "field_number", "name": "UPPER_S", "value": 255, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_number", "name": "UPPER_V", "value": 255, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["left", "\"left\""], ["center", "\"center\""], ["right", "\"right\""], ["lost", "\"lost\""]]}
+        ],
+        "output": "Boolean",
+        "colour": 65,
+        "tooltip": "Looks for a custom colour range instead of the built-in red/green/blue. Paste the \"Copy HSV\" text from the robot's Vision page into the first H field to fill in all six numbers at once."
+      }
+    },
+    {
+      "type": "sensor_detect",
+      "category": "Sensors",
+      "is_advanced": true,
+      "python": "blocks_runtime.detect_is(myRobot, {KIND})",
+      "shape": "value",
+      "json": {
+        "type": "sensor_detect",
+        "message0": "%1 detected?",
+        "args0": [
+          {
+            "type": "field_dropdown",
+            "name": "KIND",
+            "options": [
+              ["an object", "\"object\""],
+              ["a face", "\"face\""],
+              ["a hand", "\"hand\""],
+              ["a person (pose)", "\"pose\""]
+            ]
+          }
+        ],
+        "output": "Boolean",
+        "colour": 65,
+        "tooltip": "Uses the camera to look for an object/face/hand/person. Slower than the colour sensors -- use inside an \"if\"."
+      }
+    },
+    {
+      "type": "arm_gripper",
+      "category": "Claw",
+      "python": "myRobot.arm.{ACTION}()",
+      "json": {
+        "type": "arm_gripper",
+        "message0": "%1 the gripper",
+        "args0": [
+          {"type": "field_dropdown", "name": "ACTION", "options": [["open", "open_gripper"], ["close", "close_gripper"]]}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Open or close the claw's gripper on its own, without the full grab/place sequence."
+      }
+    },
+    {
+      "type": "arm_lift",
+      "category": "Claw",
+      "python": "myRobot.arm.lift_{DIRECTION}()",
+      "json": {
+        "type": "arm_lift",
+        "message0": "lift arm %1",
+        "args0": [
+          {"type": "field_dropdown", "name": "DIRECTION", "options": [["up", "up"], ["down", "down"]]}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 210,
+        "tooltip": "Raise or lower the arm on its own, without the full grab/place sequence."
+      }
+    },
+    {
+      "type": "note_text",
+      "category": "Notes",
+      "python": "# {TEXT}",
+      "json": {
+        "type": "note_text",
+        "message0": "📝 note: %1",
+        "args0": [
+          {"type": "field_input", "name": "TEXT", "text": "explain what this does"}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 0,
+        "tooltip": "A note for you or your teacher -- same as a # comment in a Jupyter lesson. Doesn't affect the robot."
+      }
+    },
+    {
+      "type": "eyes_set_rgb",
+      "category": "Eyes",
+      "is_advanced": true,
+      "python": "myRobot.eyes.set_both({R}, {G}, {B})",
+      "json": {
+        "type": "eyes_set_rgb",
+        "message0": "set eyes to R %1 G %2 B %3",
+        "args0": [
+          {"type": "field_number", "name": "R", "value": 255, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_number", "name": "G", "value": 0, "min": 0, "max": 255, "precision": 1},
+          {"type": "field_number", "name": "B", "value": 0, "min": 0, "max": 255, "precision": 1}
+        ],
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 300,
+        "tooltip": "Set both eyes to an exact Red/Green/Blue colour (0-255 each), for colours the named-colour block doesn't have."
+      }
+    }
+  ]
+}
