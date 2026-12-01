@@ -132,6 +132,11 @@
               ["green", "0, 255, 0"],
               ["blue", "0, 0, 255"],
               ["yellow", "255, 255, 0"],
+              ["purple", "160, 32, 240"],
+              ["orange", "255, 140, 0"],
+              ["pink", "255, 105, 180"],
+              ["cyan", "0, 255, 255"],
+              ["white", "255, 255, 255"],
               ["off", "0, 0, 0"]
             ]
           }
@@ -242,6 +247,32 @@
         "nextStatement": null,
         "colour": 260,
         "tooltip": "Shake the camera head left and right, like saying no."
+      }
+    },
+    {
+      "type": "camera_look_down",
+      "category": "Camera",
+      "python": "myRobot.camera.down(amplitude=250)",
+      "json": {
+        "type": "camera_look_down",
+        "message0": "camera look down",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Tilt the camera head down, e.g. to look at the floor."
+      }
+    },
+    {
+      "type": "camera_show_picture",
+      "category": "Camera",
+      "python": "pass",
+      "json": {
+        "type": "camera_show_picture",
+        "message0": "show camera picture",
+        "previousStatement": null,
+        "nextStatement": null,
+        "colour": 260,
+        "tooltip": "Show what the camera sees right now in the Bot panel."
       }
     },
     {

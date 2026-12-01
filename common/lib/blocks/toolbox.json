@@ -36,7 +36,7 @@
     {
       "name": "Camera",
       "colour": "260",
-      "block_types": ["camera_center", "camera_look", "camera_nod", "camera_shake", "camera_glance"]
+      "block_types": ["camera_center", "camera_look_down", "camera_look", "camera_nod", "camera_shake", "camera_glance", "camera_show_picture"]
     },
     {
       "name": "Sensors",
